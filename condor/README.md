@@ -1,0 +1,50 @@
+# condor
+
+One GPU job per training config. Submit from AFS (the batch schedd does not accept EOS paths in the submit
+directory). Jobs read the code directory when they start: do not edit it while jobs are queued or running.
+
+## setup (once)
+
+```sh
+R=<topsbi checkout>
+mkdir -p ~/topsbi-condor/logs
+cp $R/condor/run.sh $R/condor/submit_list.sub ~/topsbi-condor/
+```
+
+## make the configs
+
+```sh
+cd $R
+source /cvmfs/sft.cern.ch/lcg/views/LCG_109_cuda/x86_64-el9-gcc13-opt/setup.sh
+export PYTHONPATH=$PWD/src:$PYTHONPATH
+python configs/create_configs.py --sample 2017_v4_hl19 --seeds 0 1
+```
+
+Configs: `configs/round1/<sample>/<tag>/seed_<s>/<point>/training.yml` (152 per seed) and `seed_<s>/list.txt`; options in `configs/README.md`.
+
+## submit
+
+```sh
+SN=2017_v4_hl19; TAG=L3_128
+cd ~/topsbi-condor
+for s in 0 1; do
+  condor_submit code=$R configlist=$R/configs/round1/$SN/$TAG/seed_$s/list.txt submit_list.sub
+done
+```
+
+## check
+
+```sh
+condor_q
+for s in 0 1; do
+  echo "seed $s: $(ls /eos/cms/store/user/$USER/topsbi/results/reco/$SN/round1/$TAG/seed_$s/*/complete/performance.yml | wc -l) / 152"
+done
+grep -l -i "error\|Traceback" ~/topsbi-condor/logs/*.err
+```
+
+## validation
+
+```sh
+cd $R
+python -m topsbi.validation -c configs/round1/$SN/$TAG/validation_seeds_0_1.yml
+```

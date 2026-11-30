@@ -1,0 +1,15 @@
+# one GPU job per training config in a list
+# usage (from a directory on AFS, with run.sh and logs/): condor_submit code=<repo> configlist=<list.txt> submit_list.sub
+universe       = vanilla
+executable     = run.sh
+arguments      = $(code) $(config)
+request_gpus   = 1
+request_cpus   = 2
+request_memory = 16384
+require_gpus   = (Capability >= 7.5)
++JobFlavour    = "longlunch"
+output         = logs/$(Cluster).$(Process).out
+error          = logs/$(Cluster).$(Process).err
+log            = logs/$(Cluster).log
+MY.SendCredential = True
+queue config from $(configlist)

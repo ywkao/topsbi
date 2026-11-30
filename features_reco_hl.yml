@@ -1,0 +1,23 @@
+# the 19 high-level ttbar features of sample 2017_v4_hl19 (columns 0-18; era = col 19, year_loc 19; listed last: validation needs one entry per network input).
+# ranges from topsbi features_highlevel_cos_log.yml. In merged/2017_v4 the same features are columns 42-60.
+c_hel: {label: '$c_{hel}$', loc: 0, min: -1, max: 1, nbins: 40}
+c_han: {label: '$c_{han}$', loc: 1, min: -1, max: 1, nbins: 40}
+cos_theta_l: {label: '$\cos\theta_{\ell}$', loc: 2, min: -1, max: 1, nbins: 40}
+cos_theta_had: {label: '$\cos\theta_{had}$', loc: 3, min: -1, max: 1, nbins: 40}
+cos_theta_star: {label: '$\cos\theta^{*}$', loc: 4, min: -1, max: 1, nbins: 40}
+log_m_ttbar: {label: 'log $m(t\bar{t})$', loc: 5, min: 5.7, max: 9.21, nbins: 40}
+log_pt_tt: {label: 'log $p_T(t\bar{t})$', loc: 6, min: 0.0, max: 8.52, nbins: 50}
+y_tt: {label: '$y(t\bar{t})$', loc: 7, min: -3, max: 3, nbins: 40}
+beta_t_star: {label: '$\beta^{*}(t_{\ell})$', loc: 8, min: 0, max: 1, nbins: 40}
+log_lep_top_pt: {label: 'log $p_T(t_{\ell})$', loc: 9, min: 0.0, max: 8.52, nbins: 50}
+log_had_top_pt: {label: log $p_T(t_h)$, loc: 10, min: 0.0, max: 8.52, nbins: 50}
+dr_tt: {label: '$\Delta R(t,\bar{t})$', loc: 11, min: 0, max: 6, nbins: 40}
+dphi_tt: {label: '$\Delta\phi(t,\bar{t})$', loc: 12, min: -3.141592653589793, max: 3.141592653589793,
+  nbins: 40}
+cos_lep_n: {label: '$\cos\theta_{\ell}^{n}$', loc: 13, min: -1, max: 1, nbins: 40}
+cos_lep_r: {label: '$\cos\theta_{\ell}^{r}$', loc: 14, min: -1, max: 1, nbins: 40}
+cos_lep_k: {label: '$\cos\theta_{\ell}^{k}$', loc: 15, min: -1, max: 1, nbins: 40}
+cos_had_n: {label: '$\cos\theta_{had}^{n}$', loc: 16, min: -1, max: 1, nbins: 40}
+cos_had_r: {label: '$\cos\theta_{had}^{r}$', loc: 17, min: -1, max: 1, nbins: 40}
+cos_had_k: {label: '$\cos\theta_{had}^{k}$', loc: 18, min: -1, max: 1, nbins: 40}
+era: {label: era, loc: 19, min: -0.5, max: 3.5, nbins: 4}
