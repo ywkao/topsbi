@@ -659,7 +659,10 @@ def load_eft_combined(config: dict):
     """
 
     def weights(tensors):
-        return prepare_weights([None if t is None else t.to(config['device']) for t in tensors], config)
+        # weights on the CPU, then only (x, w0, w1) to the device: the coefs of a full Run 2 sample (float64, ~12 GB)
+        # do not fit a 16 GB GPU
+        out = prepare_weights(list(tensors), {**config, 'device': 'cpu'})
+        return tuple(None if t is None else t.to(config['device']) for t in out)
 
     train = load_combined(f"{config['data']}/train.p", 'nominal', ('features', 'coefs', 'ids', 'event_id'))
     test = event_split(train, 'nominal', config['seed'], year_loc=config.get('year_loc', 21))
