@@ -168,6 +168,10 @@ def sample_from_files(sample_yml, **extra):
 _run2 = sample_from_files('local/samples/Run2_v6.yml', features=str(REPO / 'features_reco_v6.yml'))
 if _run2:
     SAMPLES['Run2_v6'] = _run2
+# full Run 2 with complete skims and the 2017 0to700 normalization fixed (run2_v6_handoff.md); same columns as Run2_v6
+_run2b = sample_from_files('local/samples/Run2_v6b.yml', features=str(REPO / 'features_reco_v6.yml'))
+if _run2b:
+    SAMPLES['Run2_v6b'] = _run2b
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--sample', required=True, choices=sorted(SAMPLES))
