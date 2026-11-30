@@ -1,21 +1,7 @@
-"""Round-1 EFT ensemble: training configs for every point and seed, the condor list and the validation config.
+"""Training configs of the round-1 EFT ensemble (every point and seed), the condor lists and the validation config.
 
-usage (from the repo root):
-    python configs/create_configs.py --sample 2017_v5 --seeds 0 1 \
-        [--depth 3] [--width 128] [--lr 0.001] [--dropout 0.2] [--tag L3_128] [--results <dir>]
-Each seed is a complete ensemble member; every seed is trained at the same points.
-
-Everything about a sample is in SAMPLES below: data, features yml, era column, lumi, training points, zero terms.
-The network takes every feature column of train.p, so a feature set = a sample (local/extract_features.py writes a
-copy with only some columns); the features yml names those columns for the plots and closure. For a new sample
-(e.g. full Run 2) add an entry; the roots, cross points and zero terms come from the local scripts find_roots.py,
-find_cross_points.py, find_zero_terms.py on that sample's train.p.
-Points per seed: 1D, every WC at +c_p and -c_p at 2.5 / 5 / 10% (96); cross, one point per kept pair (56).
-c0 = SM, so no SM network (sample.yml reference: sm).
-Writes configs/round1/<sample>/<tag>/: zero_terms.yml, seed_<s>/<point>/training.yml (one directory per network:
-validation names the networks by it), seed_<s>/list.txt (condor),
-validation_seeds_<s1>_<s2>.yml. Results: <results>/<tag>/seed_<s>/<point>,
-default /eos/cms/store/user/$USER/topsbi/results/reco/<sample>/round1.
+usage (from the repo root): python configs/create_configs.py --sample Run2_v6b --seeds 2 3 [--tag ...]
+See configs/README.md.
 """
 import argparse
 import os
@@ -149,6 +135,8 @@ SAMPLES['2017_v4_hl19'] = {
 def sample_from_files(sample_yml, **extra):
     """SAMPLES entry from a local/samples/<sample>.yml and the roots / zero terms / cross points files it names
     (written by local/find_roots.py, find_zero_terms.py, find_cross_points.py); None while those do not exist yet."""
+    if not (REPO / sample_yml).exists():  # local/ is not in git: skipped in a fresh checkout
+        return None
     s = yaml.safe_load(open(REPO / sample_yml))
     if not all((REPO / s[k]).exists() for k in ('roots', 'zero_terms', 'cross_points')):
         return None
@@ -168,10 +156,112 @@ def sample_from_files(sample_yml, **extra):
 _run2 = sample_from_files('local/samples/Run2_v6.yml', features=str(REPO / 'features_reco_v6.yml'))
 if _run2:
     SAMPLES['Run2_v6'] = _run2
-# full Run 2 with complete skims and the 2017 0to700 normalization fixed (run2_v6_handoff.md); same columns as Run2_v6
-_run2b = sample_from_files('local/samples/Run2_v6b.yml', features=str(REPO / 'features_reco_v6.yml'))
-if _run2b:
-    SAMPLES['Run2_v6b'] = _run2b
+# full Run 2, complete skims and fixed 2017 norm; values written in from local/*_reco_Run2_v6b.yml
+SAMPLES['Run2_v6b'] = {
+    'data': '/eos/cms/store/user/ykao/ttsmeft/merged/Run2_v6b/nominal',
+    'features': str(REPO / 'features_reco_v6.yml'),  # 74 columns
+    'year_loc': 73,  # era column
+    'njets_loc': 22,
+    'lumi': [19.52, 16.81, 41.48, 59.83],
+    'eras': ['2016APV', '2016', '2017', '2018'],
+    # constructive roots c_p at 2.5 / 5 / 10% yield (find_roots.py); points +c_p and -c_p
+    'roots': {
+        'cQd1': [1.5556, 2.21036, 3.13635],
+        'ctj1': [0.89717, 1.29233, 1.85155],
+        'cQj31': [0.96414, 1.37843, 1.96447],
+        'ctj8': [1.10371, 1.86938, 3.03295],
+        'ctd1': [-1.45603, -2.08348, -2.97108],
+        'ctd8': [2.35154, 3.7854, 5.88709],
+        'ctGRe': [-0.07747, -0.15242, -0.29566],
+        'ctGIm': [0.62733, 0.88731, 1.25498],
+        'cQj11': [-0.97334, -1.38772, -1.97381],
+        'cQj18': [1.36014, 2.2635, 3.61701],
+        'ctu8': [1.87729, 3.04304, 4.75876],
+        'cQd8': [2.32613, 3.71617, 5.74507],
+        'ctu1': [-1.23192, -1.74646, -2.47413],
+        'cQu1': [1.21587, 1.74766, 2.50014],
+        'cQj38': [2.27902, 3.29881, 4.74264],
+        'cQu8': [1.83337, 2.95323, 4.5953],
+    },
+    # one point per kept pair, each WC at its 5% root, diagonal with the highest n_eff/N (find_cross_points.py)
+    'cross': {
+        'cQd1_ctd1_pm_y5': {'cQd1': 2.21036, 'ctd1': 2.08348},
+        'cQd1_ctd8_pp_y5': {'cQd1': 2.21036, 'ctd8': 3.7854},
+        'cQd1_ctGRe_pp_y5': {'cQd1': 2.21036, 'ctGRe': -0.15242},
+        'cQd1_ctGIm_pm_y5': {'cQd1': 2.21036, 'ctGIm': -0.88731},
+        'cQd1_cQd8_pp_y5': {'cQd1': 2.21036, 'cQd8': 3.71617},
+        'ctj1_cQj31_mm_y5': {'ctj1': -1.29233, 'cQj31': -1.37843},
+        'ctj1_ctj8_pp_y5': {'ctj1': 1.29233, 'ctj8': 1.86938},
+        'ctj1_ctGRe_pp_y5': {'ctj1': 1.29233, 'ctGRe': -0.15242},
+        'ctj1_ctGIm_pm_y5': {'ctj1': 1.29233, 'ctGIm': -0.88731},
+        'ctj1_cQj11_pm_y5': {'ctj1': 1.29233, 'cQj11': 1.38772},
+        'ctj1_cQj18_pp_y5': {'ctj1': 1.29233, 'cQj18': 2.2635},
+        'ctj1_cQj38_pp_y5': {'ctj1': 1.29233, 'cQj38': 3.29881},
+        'cQj31_ctj8_mp_y5': {'cQj31': -1.37843, 'ctj8': 1.86938},
+        'cQj31_ctGRe_mp_y5': {'cQj31': -1.37843, 'ctGRe': -0.15242},
+        'cQj31_ctGIm_mm_y5': {'cQj31': -1.37843, 'ctGIm': -0.88731},
+        'cQj31_cQj11_pm_y5': {'cQj31': 1.37843, 'cQj11': 1.38772},
+        'cQj31_cQj18_mp_y5': {'cQj31': -1.37843, 'cQj18': 2.2635},
+        'cQj31_cQj38_pp_y5': {'cQj31': 1.37843, 'cQj38': 3.29881},
+        'ctj8_ctGRe_pp_y5': {'ctj8': 1.86938, 'ctGRe': -0.15242},
+        'ctj8_ctGIm_pm_y5': {'ctj8': 1.86938, 'ctGIm': -0.88731},
+        'ctj8_cQj11_pm_y5': {'ctj8': 1.86938, 'cQj11': 1.38772},
+        'ctj8_cQj18_pp_y5': {'ctj8': 1.86938, 'cQj18': 2.2635},
+        'ctj8_cQj38_pp_y5': {'ctj8': 1.86938, 'cQj38': 3.29881},
+        'ctd1_ctd8_mp_y5': {'ctd1': 2.08348, 'ctd8': 3.7854},
+        'ctd1_ctGRe_mp_y5': {'ctd1': 2.08348, 'ctGRe': -0.15242},
+        'ctd1_ctGIm_mm_y5': {'ctd1': 2.08348, 'ctGIm': -0.88731},
+        'ctd1_cQd8_mp_y5': {'ctd1': 2.08348, 'cQd8': 3.71617},
+        'ctd8_ctGRe_pp_y5': {'ctd8': 3.7854, 'ctGRe': -0.15242},
+        'ctd8_ctGIm_pm_y5': {'ctd8': 3.7854, 'ctGIm': -0.88731},
+        'ctd8_cQd8_pp_y5': {'ctd8': 3.7854, 'cQd8': 3.71617},
+        'ctGRe_ctGIm_pm_y5': {'ctGRe': -0.15242, 'ctGIm': -0.88731},
+        'ctGRe_cQj11_pm_y5': {'ctGRe': -0.15242, 'cQj11': 1.38772},
+        'ctGRe_cQj18_pp_y5': {'ctGRe': -0.15242, 'cQj18': 2.2635},
+        'ctGRe_ctu8_pp_y5': {'ctGRe': -0.15242, 'ctu8': 3.04304},
+        'ctGRe_cQd8_pp_y5': {'ctGRe': -0.15242, 'cQd8': 3.71617},
+        'ctGRe_ctu1_pm_y5': {'ctGRe': -0.15242, 'ctu1': 1.74646},
+        'ctGRe_cQu1_pp_y5': {'ctGRe': -0.15242, 'cQu1': 1.74766},
+        'ctGRe_cQj38_pp_y5': {'ctGRe': -0.15242, 'cQj38': 3.29881},
+        'ctGRe_cQu8_pp_y5': {'ctGRe': -0.15242, 'cQu8': 2.95323},
+        'ctGIm_cQj11_mm_y5': {'ctGIm': -0.88731, 'cQj11': 1.38772},
+        'ctGIm_cQj18_mp_y5': {'ctGIm': -0.88731, 'cQj18': 2.2635},
+        'ctGIm_ctu8_mp_y5': {'ctGIm': -0.88731, 'ctu8': 3.04304},
+        'ctGIm_cQd8_mp_y5': {'ctGIm': -0.88731, 'cQd8': 3.71617},
+        'ctGIm_ctu1_mm_y5': {'ctGIm': -0.88731, 'ctu1': 1.74646},
+        'ctGIm_cQu1_mp_y5': {'ctGIm': -0.88731, 'cQu1': 1.74766},
+        'ctGIm_cQj38_mp_y5': {'ctGIm': -0.88731, 'cQj38': 3.29881},
+        'ctGIm_cQu8_mp_y5': {'ctGIm': -0.88731, 'cQu8': 2.95323},
+        'cQj11_cQj18_mp_y5': {'cQj11': 1.38772, 'cQj18': 2.2635},
+        'cQj11_cQj38_pp_y5': {'cQj11': -1.38772, 'cQj38': 3.29881},
+        'cQj18_cQj38_pp_y5': {'cQj18': 2.2635, 'cQj38': 3.29881},
+        'ctu8_ctu1_pm_y5': {'ctu8': 3.04304, 'ctu1': 1.74646},
+        'ctu8_cQu1_pp_y5': {'ctu8': 3.04304, 'cQu1': 1.74766},
+        'ctu8_cQu8_pp_y5': {'ctu8': 3.04304, 'cQu8': 2.95323},
+        'ctu1_cQu1_mp_y5': {'ctu1': 1.74646, 'cQu1': 1.74766},
+        'ctu1_cQu8_mp_y5': {'ctu1': 1.74646, 'cQu8': 2.95323},
+        'cQu1_cQu8_pp_y5': {'cQu1': 1.74766, 'cQu8': 2.95323},
+    },
+    # pairs without a term in this sample, 153 -> 89 terms (find_zero_terms.py, tol 1e-4)
+    'zero_terms': [
+        ['ctj1', 'cQd1'], ['cQj31', 'cQd1'], ['ctj8', 'cQd1'], ['ctd1', 'ctj1'],
+        ['ctd1', 'cQj31'], ['ctd1', 'ctj8'], ['ctd8', 'ctj1'], ['ctd8', 'cQj31'],
+        ['ctd8', 'ctj8'], ['cQj11', 'cQd1'], ['cQj11', 'ctd1'], ['cQj11', 'ctd8'],
+        ['cQj18', 'cQd1'], ['cQj18', 'ctd1'], ['cQj18', 'ctd8'], ['ctu8', 'cQd1'],
+        ['ctu8', 'ctj1'], ['ctu8', 'cQj31'], ['ctu8', 'ctj8'], ['ctu8', 'ctd1'],
+        ['ctu8', 'ctd8'], ['ctu8', 'cQj11'], ['ctu8', 'cQj18'], ['cQd8', 'ctj1'],
+        ['cQd8', 'cQj31'], ['cQd8', 'ctj8'], ['cQd8', 'cQj11'], ['cQd8', 'cQj18'],
+        ['cQd8', 'ctu8'], ['ctu1', 'cQd1'], ['ctu1', 'ctj1'], ['ctu1', 'cQj31'],
+        ['ctu1', 'ctj8'], ['ctu1', 'ctd1'], ['ctu1', 'ctd8'], ['ctu1', 'cQj11'],
+        ['ctu1', 'cQj18'], ['ctu1', 'cQd8'], ['cQu1', 'cQd1'], ['cQu1', 'ctj1'],
+        ['cQu1', 'cQj31'], ['cQu1', 'ctj8'], ['cQu1', 'ctd1'], ['cQu1', 'ctd8'],
+        ['cQu1', 'cQj11'], ['cQu1', 'cQj18'], ['cQu1', 'cQd8'], ['cQj38', 'cQd1'],
+        ['cQj38', 'ctd1'], ['cQj38', 'ctd8'], ['cQj38', 'ctu8'], ['cQj38', 'cQd8'],
+        ['cQj38', 'ctu1'], ['cQj38', 'cQu1'], ['cQu8', 'cQd1'], ['cQu8', 'ctj1'],
+        ['cQu8', 'cQj31'], ['cQu8', 'ctj8'], ['cQu8', 'ctd1'], ['cQu8', 'ctd8'],
+        ['cQu8', 'cQj11'], ['cQu8', 'cQj18'], ['cQu8', 'cQd8'], ['cQu8', 'cQj38'],
+    ],
+}
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--sample', required=True, choices=sorted(SAMPLES))

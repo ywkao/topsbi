@@ -1,0 +1,398 @@
+# v4 (merged/2017_v4): features_reco.yml (loc 0-41) + high-level ttbar features (loc 42-60,
+# ranges from topsbi features_highlevel_cos_log.yml). era column: year_loc 61.
+# reco features of ttbareft bin/SkimProcessor_Tensors.py (columns 0-41, same in 2017_v4)
+# b0/b1: leading/subleading b-tagged jet; q0/q1: first two non-b jets; j0..j3: leading 4 jets
+# ranges: ~0.1%-99.9% quantiles of merged/2017_v2/test.p, lower edges at selection thresholds
+# col 61 = era (year_loc: 61); listed because validation builds the networks with one input per entry
+lep_pt:
+  label: $p_T(\ell)$
+  loc: 0
+  min: 30
+  max: 800
+  nbins: 30
+  unit: GeV
+lep_eta:
+  label: $\eta(\ell)$
+  loc: 1
+  min: -2.4
+  max: 2.4
+  nbins: 30
+lep_phi:
+  label: $\phi(\ell)$
+  loc: 2
+  min: -3.1416
+  max: 3.1416
+  nbins: 30
+lep_mass:
+  label: $m(\ell)$
+  loc: 3
+  min: -0.3
+  max: 0.3
+  nbins: 30
+  unit: GeV
+met_pt:
+  label: $p_T^{miss}$
+  loc: 4
+  min: 20
+  max: 950
+  nbins: 30
+  unit: GeV
+met_phi:
+  label: $\phi(p_T^{miss})$
+  loc: 5
+  min: -3.1416
+  max: 3.1416
+  nbins: 30
+b0_pt:
+  label: $p_T(b_0)$
+  loc: 6
+  min: 30
+  max: 1500
+  nbins: 30
+  unit: GeV
+b0_eta:
+  label: $\eta(b_0)$
+  loc: 7
+  min: -2.4
+  max: 2.4
+  nbins: 30
+b0_phi:
+  label: $\phi(b_0)$
+  loc: 8
+  min: -3.1416
+  max: 3.1416
+  nbins: 30
+b0_mass:
+  label: $m(b_0)$
+  loc: 9
+  min: 0
+  max: 200
+  nbins: 30
+  unit: GeV
+b1_pt:
+  label: $p_T(b_1)$
+  loc: 10
+  min: 30
+  max: 850
+  nbins: 30
+  unit: GeV
+b1_eta:
+  label: $\eta(b_1)$
+  loc: 11
+  min: -2.4
+  max: 2.4
+  nbins: 30
+b1_phi:
+  label: $\phi(b_1)$
+  loc: 12
+  min: -3.1416
+  max: 3.1416
+  nbins: 30
+b1_mass:
+  label: $m(b_1)$
+  loc: 13
+  min: 0
+  max: 110
+  nbins: 30
+  unit: GeV
+q0_pt:
+  label: $p_T(q_0)$
+  loc: 14
+  min: 30
+  max: 1450
+  nbins: 30
+  unit: GeV
+q0_eta:
+  label: $\eta(q_0)$
+  loc: 15
+  min: -2.4
+  max: 2.4
+  nbins: 30
+q0_phi:
+  label: $\phi(q_0)$
+  loc: 16
+  min: -3.1416
+  max: 3.1416
+  nbins: 30
+q0_mass:
+  label: $m(q_0)$
+  loc: 17
+  min: 0
+  max: 170
+  nbins: 30
+  unit: GeV
+q1_pt:
+  label: $p_T(q_1)$
+  loc: 18
+  min: 30
+  max: 700
+  nbins: 30
+  unit: GeV
+q1_eta:
+  label: $\eta(q_1)$
+  loc: 19
+  min: -2.4
+  max: 2.4
+  nbins: 30
+q1_phi:
+  label: $\phi(q_1)$
+  loc: 20
+  min: -3.1416
+  max: 3.1416
+  nbins: 30
+q1_mass:
+  label: $m(q_1)$
+  loc: 21
+  min: 0
+  max: 90
+  nbins: 30
+  unit: GeV
+njets:
+  label: $N_{jet}$
+  loc: 22
+  min: 3.5
+  max: 10.5
+  nbins: 7
+ht:
+  label: $H_T$
+  loc: 23
+  min: 120
+  max: 3200
+  nbins: 30
+  unit: GeV
+mt_w:
+  label: $m_T(W)$
+  loc: 24
+  min: 0
+  max: 400
+  nbins: 30
+  unit: GeV
+dr_l_j0:
+  label: $\Delta R(\ell, j_0)$
+  loc: 25
+  min: 0.4
+  max: 5
+  nbins: 30
+dr_l_j1:
+  label: $\Delta R(\ell, j_1)$
+  loc: 26
+  min: 0.4
+  max: 5
+  nbins: 30
+dr_l_j2:
+  label: $\Delta R(\ell, j_2)$
+  loc: 27
+  min: 0.4
+  max: 5
+  nbins: 30
+dr_l_j3:
+  label: $\Delta R(\ell, j_3)$
+  loc: 28
+  min: 0.4
+  max: 5
+  nbins: 30
+dr_j0j1:
+  label: $\Delta R(j_0, j_1)$
+  loc: 29
+  min: 0.4
+  max: 5
+  nbins: 30
+dr_j0j2:
+  label: $\Delta R(j_0, j_2)$
+  loc: 30
+  min: 0.4
+  max: 5
+  nbins: 30
+dr_j0j3:
+  label: $\Delta R(j_0, j_3)$
+  loc: 31
+  min: 0.4
+  max: 5
+  nbins: 30
+dr_j1j2:
+  label: $\Delta R(j_1, j_2)$
+  loc: 32
+  min: 0.4
+  max: 5
+  nbins: 30
+dr_j1j3:
+  label: $\Delta R(j_1, j_3)$
+  loc: 33
+  min: 0.4
+  max: 5
+  nbins: 30
+dr_j2j3:
+  label: $\Delta R(j_2, j_3)$
+  loc: 34
+  min: 0.4
+  max: 5
+  nbins: 30
+m_j0j1:
+  label: $m(j_0j_1)$
+  loc: 35
+  min: 0
+  max: 3100
+  nbins: 30
+  unit: GeV
+m_j0j2:
+  label: $m(j_0j_2)$
+  loc: 36
+  min: 0
+  max: 2000
+  nbins: 30
+  unit: GeV
+m_j0j3:
+  label: $m(j_0j_3)$
+  loc: 37
+  min: 0
+  max: 1500
+  nbins: 30
+  unit: GeV
+m_j1j2:
+  label: $m(j_1j_2)$
+  loc: 38
+  min: 0
+  max: 1600
+  nbins: 30
+  unit: GeV
+m_j1j3:
+  label: $m(j_1j_3)$
+  loc: 39
+  min: 0
+  max: 1200
+  nbins: 30
+  unit: GeV
+m_j2j3:
+  label: $m(j_2j_3)$
+  loc: 40
+  min: 0
+  max: 1000
+  nbins: 30
+  unit: GeV
+m_lb_min:
+  label: $m(\ell b)_{min}$
+  loc: 41
+  min: 0
+  max: 1300
+  nbins: 30
+  unit: GeV
+c_hel:
+  label: $c_{hel}$
+  loc: 42
+  min: -1
+  max: 1
+  nbins: 40
+c_han:
+  label: $c_{han}$
+  loc: 43
+  min: -1
+  max: 1
+  nbins: 40
+cos_theta_l:
+  label: $\cos\theta_{\ell}$
+  loc: 44
+  min: -1
+  max: 1
+  nbins: 40
+cos_theta_had:
+  label: $\cos\theta_{had}$
+  loc: 45
+  min: -1
+  max: 1
+  nbins: 40
+cos_theta_star:
+  label: $\cos\theta^{*}$
+  loc: 46
+  min: -1
+  max: 1
+  nbins: 40
+log_m_ttbar:
+  label: log $m(t\bar{t})$
+  loc: 47
+  min: 5.7
+  max: 9.21
+  nbins: 40
+log_pt_tt:
+  label: log $p_T(t\bar{t})$
+  loc: 48
+  min: 0.0
+  max: 8.52
+  nbins: 50
+y_tt:
+  label: $y(t\bar{t})$
+  loc: 49
+  min: -3
+  max: 3
+  nbins: 40
+beta_t_star:
+  label: $\beta^{*}(t_{\ell})$
+  loc: 50
+  min: 0
+  max: 1
+  nbins: 40
+log_lep_top_pt:
+  label: log $p_T(t_{\ell})$
+  loc: 51
+  min: 0.0
+  max: 8.52
+  nbins: 50
+log_had_top_pt:
+  label: log $p_T(t_h)$
+  loc: 52
+  min: 0.0
+  max: 8.52
+  nbins: 50
+dr_tt:
+  label: $\Delta R(t,\bar{t})$
+  loc: 53
+  min: 0
+  max: 6
+  nbins: 40
+dphi_tt:
+  label: $\Delta\phi(t,\bar{t})$
+  loc: 54
+  min: -3.141592653589793
+  max: 3.141592653589793
+  nbins: 40
+cos_lep_n:
+  label: $\cos\theta_{\ell}^{n}$
+  loc: 55
+  min: -1
+  max: 1
+  nbins: 40
+cos_lep_r:
+  label: $\cos\theta_{\ell}^{r}$
+  loc: 56
+  min: -1
+  max: 1
+  nbins: 40
+cos_lep_k:
+  label: $\cos\theta_{\ell}^{k}$
+  loc: 57
+  min: -1
+  max: 1
+  nbins: 40
+cos_had_n:
+  label: $\cos\theta_{had}^{n}$
+  loc: 58
+  min: -1
+  max: 1
+  nbins: 40
+cos_had_r:
+  label: $\cos\theta_{had}^{r}$
+  loc: 59
+  min: -1
+  max: 1
+  nbins: 40
+cos_had_k:
+  label: $\cos\theta_{had}^{k}$
+  loc: 60
+  min: -1
+  max: 1
+  nbins: 40
+era:
+  label: era
+  loc: 61
+  min: -0.5
+  max: 3.5
+  nbins: 4

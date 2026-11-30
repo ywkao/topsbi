@@ -5,7 +5,7 @@ executable     = run.sh
 arguments      = $(code) $(config)
 request_gpus   = 1
 request_cpus   = 2
-request_memory = 16384
+request_memory = 32768   # host RAM: the EFT weights of a full Run 2 sample are computed on the CPU (~20 GB)
 require_gpus   = (Capability >= 7.5)
 +JobFlavour    = "longlunch"
 output         = logs/$(Cluster).$(Process).out
