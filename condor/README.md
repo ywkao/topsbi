@@ -10,7 +10,7 @@ One GPU job per training config.
 ```sh
 R=<topsbi checkout>
 mkdir -p ~/topsbi-condor/logs
-cp $R/condor/run.sh $R/condor/submit_list.sub ~/topsbi-condor/
+cp $R/condor/run.sh $R/condor/submit_list.sub $R/condor/retry_failed.sh ~/topsbi-condor/
 ```
 
 ## make the configs
@@ -40,6 +40,18 @@ for s in 2 3; do
   echo "seed $s: $(ls /eos/cms/store/user/$USER/topsbi/results/reco/$SN/round1/$TAG/seed_$s/*/complete/performance.yml | wc -l) / 152"
 done
 grep -l -i "error\|Traceback" ~/topsbi-condor/logs/*.err
+```
+
+## resubmit the failed ones
+
+After your jobs left the queue (`condor_q` empty), list the configs without a result and submit only those:
+
+```sh
+cd ~/topsbi-condor
+for s in 2 3; do
+  ./retry_failed.sh $R/configs/round1/$SN/$TAG/seed_$s/list.txt      # writes retry_seed_<s>.txt
+  condor_submit code=$R configlist=retry_seed_$s.txt submit_list.sub
+done
 ```
 
 Results: `/eos/cms/store/user/$USER/topsbi/results/reco/Run2_v6b/round1/L3_128/seed_<s>/`. When both seeds show
