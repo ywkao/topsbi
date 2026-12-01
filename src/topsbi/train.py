@@ -202,6 +202,26 @@ def loss_tensors(kind, split):
     return split['rows'] if kind == 'labelled' else split
 
 
+def split_loss(loss_fn, tensors, chunk=1_000_000):
+    """
+    Loss of a whole split, evaluated in chunks of rows so the activations fit the GPU (a full Run 2 train split in one
+    forward pass needs ~10 GB per hidden layer). Equal to loss_fn(*tensors) up to the summation order: the loss is a
+    mean over rows, so the chunk means are combined weighted by their row counts.
+    Args:
+        loss_fn: model.loss or model.labelled_loss
+        tensors: equal-length tensors of the split (loss_tensors)
+        chunk: rows (events) per forward pass
+    Returns:
+        loss as a float
+    """
+    n = len(tensors[0])
+    total = 0.0
+    for start in range(0, n, chunk):
+        part = tuple(t[start : start + chunk] for t in tensors)
+        total += loss_fn(*part).item() * len(part[0])
+    return total / n
+
+
 def epoch_batches(tensors, batch_size, generator):
     """
     Shuffled batches of one epoch: a permutation of the rows drawn from generator, cut into consecutive blocks of
@@ -504,8 +524,8 @@ def main(config):
         scheduler = None
         print("[INFO] scheduler: none")
 
-    train_loss = [loss_fn(*train_tensors).item()]
-    test_loss = [loss_fn(*test_tensors).item()]
+    train_loss = [split_loss(loss_fn, train_tensors)]
+    test_loss = [split_loss(loss_fn, test_tensors)]
     lr_history = [optimizer.param_groups[0]['lr']]
 
     if len(glob.glob(f'{config["name"]}/complete')) > 0:
@@ -552,8 +572,8 @@ def main(config):
                 optimizer.step()
         model.net.eval()
         # both losses after this epoch's updates, so train_loss[i] and test_loss[i] are the same network state
-        train_loss.append(loss_fn(*train_tensors).item())
-        current_test_loss = loss_fn(*test_tensors).item()
+        train_loss.append(split_loss(loss_fn, train_tensors))
+        current_test_loss = split_loss(loss_fn, test_tensors)
         test_loss.append(current_test_loss)
 
         # ── early stopping ──
