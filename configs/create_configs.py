@@ -263,6 +263,16 @@ SAMPLES['Run2_v6b'] = {
     ],
 }
 
+# Run2_v6b with the 30 features of the reco feature study (feature_study/plan_spin_features.md; local/select_columns.py
+# with features_reco_v6_sel30.yml); same events and coefs, so same points
+SAMPLES['Run2_v6b_sel30'] = {
+    **SAMPLES['Run2_v6b'],
+    'data': '/eos/cms/store/user/ykao/ttsmeft/merged/Run2_v6b_sel30/nominal',
+    'features': str(REPO / 'features_reco_v6b_sel30.yml'),  # 30 columns
+    'year_loc': 29,
+    'njets_loc': 5,
+}
+
 ap = argparse.ArgumentParser()
 ap.add_argument('--sample', required=True, choices=sorted(SAMPLES))
 ap.add_argument('--tag', help='name of this ensemble, e.g. hl_L2_N256', default='L3_128')
