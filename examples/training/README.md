@@ -34,7 +34,8 @@ What a training writes, its metrics and plots: [`docs/training.md`](../../docs/t
     - `factor`: `plateau` only, multiplicative learning-rate decay (default 0.5)
     - `lr_patience`: `plateau` only, epochs without improvement before the learning rate is reduced (default 5)
     - `warmup_epochs`: `cosine` only, length of the linear warmup (default 5)
-- `seed`: random seed used for network initialization and the train/test split
+- `seed`: random seed of the network initialization, dropout and batch order, and of the train/test split unless `split_seed` is set
+- `split_seed` (optional, default `seed`): seed of the train/test split alone (`event_split`, or `sample_bootstrap` with `bootstrap: true`), to train several initializations on the same test events
 - `systematic`: nuisance methods (required). `weight_shift`: a name in `nominal/systematics.yml`; `kinematic_shift`: the variation, read from the directory `<systematic>Up` or `<systematic>Down` given by `direction`. A list of per-era names on disjoint eras is trained as one network ([`docs/data.md`](../../docs/data.md), section 2)
 - `threads`: optional number of CPU threads: torch's intra-op threads and the BLAS / OpenMP pools of numpy (`threadpoolctl`). Without it, the libraries' defaults (usually every core). Batches are built in the training process, so a run with `threads: 1` uses one core
 - `wcs`: names of the $n_{\rm wcs}$ Wilson coefficients, in the order of the `coefs` columns; `c0` and `c1` follow this order

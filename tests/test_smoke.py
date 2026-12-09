@@ -487,6 +487,11 @@ def test_eft_combined_training(train_config, nuisance_config, tmp_path):
     test = event_split(rows, 'nominal', config['seed'])
     assert len(splits['test'][0]) == int(test.sum()) and len(splits['train'][0]) == int((~test).sum())
     assert len(splits['holdout'][0]) == len(load_combined(f'{nominal}/validation.p', 'nominal', ('features',))[0])
+    # split_seed alone sets the test events, whatever the init seed
+    _, other = load_training_data({**config, 'seed': config['seed'] + 1, 'split_seed': 7})
+    test7 = event_split(rows, 'nominal', 7)
+    assert not torch.equal(test7, test)
+    assert torch.equal(other['test'][0], rows[0][test7].to(torch.float32))
     main(config)
     out = tmp_path / 'eft_combined' / 'complete'
     for plot in ['r_closure.png', 'kinematics/feat0.png', 'animations/feat0.gif', 'performance.yml']:

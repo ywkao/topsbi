@@ -168,7 +168,8 @@ def load_training_data(config):
         return 'paired', load_eft_combined(config)
     if config['bootstrap']:
         train, test = sample_bootstrap(
-            torch.load(f'{config["data"]}/train.p', weights_only=False, map_location=config['device']), config['seed']
+            torch.load(f'{config["data"]}/train.p', weights_only=False, map_location=config['device']),
+            config.get('split_seed', config['seed']),
         )
     else:
         test = torch.load(f'{config["data"]}/test.p', weights_only=False, map_location=config['device'])

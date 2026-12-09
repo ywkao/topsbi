@@ -517,7 +517,7 @@ def load_nuisance_data(config: dict):
     Returns:
         {'train', 'test', 'holdout'}: (features, w0, w1) for weight_shift, kinematic_shift_sample dicts otherwise
     """
-    root, method, seed = config['data'], config['method'], config['seed']
+    root, method, seed = config['data'], config['method'], config.get('split_seed', config['seed'])
     direction = config['direction'].lower()
     systematics = [config['systematic']] if isinstance(config['systematic'], str) else list(config['systematic'])
     variations = None
@@ -607,8 +607,9 @@ def load_background_data(config: dict):
     # split on the CPU (event_split hashes numpy arrays), then move to the device
     signal = load_combined(f"{config['data']}/nominal/train.p", 'nominal', need)
     background = load_combined(f"{config['background']}/nominal/train.p", 'nominal', need)
-    test_signal = event_split(signal, 'nominal', config['seed'], year_loc=year_loc)
-    test_background = event_split(background, 'nominal', config['seed'], year_loc=year_loc)
+    split_seed = config.get('split_seed', config['seed'])
+    test_signal = event_split(signal, 'nominal', split_seed, year_loc=year_loc)
+    test_background = event_split(background, 'nominal', split_seed, year_loc=year_loc)
     if not test_signal.any() or not test_background.any():
         raise ValueError(f"empty test split in {config['data']} or {config['background']}: too few events")
     holdout = [load_combined(f'{config[key]}/nominal/validation.p', 'nominal', need) for key in ('data', 'background')]
@@ -665,7 +666,7 @@ def load_eft_combined(config: dict):
         return tuple(None if t is None else t.to(config['device']) for t in out)
 
     train = load_combined(f"{config['data']}/train.p", 'nominal', ('features', 'coefs', 'ids', 'event_id'))
-    test = event_split(train, 'nominal', config['seed'], year_loc=config.get('year_loc', 21))
+    test = event_split(train, 'nominal', config.get('split_seed', config['seed']), year_loc=config.get('year_loc', 21))
     if not test.any():
         raise ValueError(f"empty test split in {config['data']}: too few events for early stopping")
     holdout = load_combined(config.get('holdout') or f"{config['data']}/validation.p", 'nominal', ('features', 'coefs'))

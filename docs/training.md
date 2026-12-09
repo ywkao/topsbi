@@ -16,8 +16,8 @@ The event weights of both classes, in every split, are divided by the mean train
 
 ## 2. Data splits
 
-- **Single-file eft data**: with `bootstrap: true`, `train.p` is split 75 / 25 into train and test by random rows (seeded by `seed`); otherwise `train.p` and `test.p` are used as given.
-- **Combined data** (eft on `<root>/nominal`, every nuisance and background training; a background training splits the signal and the background sample each this way): `train.p` is split 75 / 25 by a hash of each event's key and `seed` (`event_split`), so every training with a seed has the same test events, in nominal and in every variation.
+- **Single-file eft data**: with `bootstrap: true`, `train.p` is split 75 / 25 into train and test by random rows (seeded by `split_seed`, default `seed`); otherwise `train.p` and `test.p` are used as given.
+- **Combined data** (eft on `<root>/nominal`, every nuisance and background training; a background training splits the signal and the background sample each this way): `train.p` is split 75 / 25 by a hash of each event's key and `split_seed` (default `seed`; `event_split`), so every training with a split seed has the same test events, in nominal and in every variation.
 - **Holdout**: `holdout`, by default `validation.p` for eft on combined data; nuisance and background trainings always use `validation.p` (of both samples for background) and ignore `holdout`. It is never used for training, early stopping or the learning-rate scheduler; the final metrics and plots are computed on it (on the test split when there is none).
 
 ## 3. Training loop
