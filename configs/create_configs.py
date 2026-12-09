@@ -273,6 +273,14 @@ SAMPLES['Run2_v6b_sel30'] = {
     'njets_loc': 5,
 }
 
+# Run2_v6b_sel30 with log1p on lep_pt, met_pt, b0_pt, b1_pt, q0_pt, ht (local/select_columns.py with
+# features_reco_v6_sel30_log.yml); same columns, events and coefs, so same points
+SAMPLES['Run2_v6b_sel30_log'] = {
+    **SAMPLES['Run2_v6b_sel30'],
+    'data': '/eos/cms/store/user/ykao/ttsmeft/merged/Run2_v6b_sel30_log/nominal',
+    'features': str(REPO / 'features_reco_v6b_sel30_log.yml'),
+}
+
 ap = argparse.ArgumentParser()
 ap.add_argument('--sample', required=True, choices=sorted(SAMPLES))
 ap.add_argument('--tag', help='name of this ensemble, e.g. hl_L2_N256', default='L3_128')
@@ -281,11 +289,15 @@ ap.add_argument('--width', type=int, help='nodes per hidden layer', default=128)
 ap.add_argument('--lr', type=float, default=0.001)
 ap.add_argument('--dropout', type=float, default=0.2)
 ap.add_argument('--seeds', type=int, nargs='+', required=True, help='ensemble members, e.g. 0 1')
+ap.add_argument('--reference', choices=['sm', 'generation'], default='sm',
+                help='c0: the SM, or the generation point (ctGRe = ctGIm = -0.5, other WCs 1.5; adds one SM network)')
 ap.add_argument('--results', help='default /eos/cms/store/user/$USER/topsbi/results/reco/<sample>/round1')
 args = ap.parse_args()
 S = SAMPLES[args.sample]
 args.results = args.results or f"/eos/cms/store/user/{os.environ['USER']}/topsbi/results/reco/{args.sample}/round1"
 sm = [1.0] + [0.0] * len(WCS)
+generation = [1.0] + [-0.5 if wc in ('ctGRe', 'ctGIm') else 1.5 for wc in WCS]  # point the samples were generated at
+c0 = sm if args.reference == 'sm' else generation
 
 
 def point(values):
@@ -301,9 +313,12 @@ for wc, roots in S['roots'].items():
         points[f'{wc}_p_{level}'] = point({wc: c})
         points[f'{wc}_m_{level}'] = point({wc: -c})
 points.update({name: point(values) for name, values in S['cross'].items()})
+if args.reference == 'generation':
+    points['SM'] = sm  # r_hat(x; theta_SM) is learned, not 1: the SM row of the ensemble fit (seeds.<s>.sm)
 
 n_kept = (len(WCS) + 1) * (len(WCS) + 2) // 2 - len(S['zero_terms'])
-assert len(points) + 1 >= n_kept, f'{len(points)} networks + SM row < {n_kept} kept terms'  # docs/ensemble.md
+n_rows = len(points) + (args.reference == 'sm')  # + the SM row, exactly 1 when c0 = SM
+assert n_rows >= n_kept, f'{n_rows} rows of Theta < {n_kept} kept terms'  # docs/ensemble.md
 out = REPO / 'configs/round1' / args.sample / args.tag
 out.mkdir(parents=True, exist_ok=True)
 zero_terms = out / 'zero_terms.yml'  # topsbi reads zero terms from a file
@@ -319,7 +334,7 @@ common = {
     'eras': S['eras'],
     'year_loc': S['year_loc'],
     'wcs': WCS,
-    'c0': sm,
+    'c0': c0,
     'features': S['features'],
 }
 seeds = {}
@@ -352,7 +367,10 @@ for seed in args.seeds:
         path = out / f'seed_{seed}' / name / 'training.yml'  # one directory per network: validation names networks by it
         path.parent.mkdir(exist_ok=True)
         path.write_text(yaml.safe_dump(config, sort_keys=False, default_flow_style=None))
-        seeds[seed]['networks'].append(str(path))
+        if name == 'SM' and args.reference == 'generation':
+            seeds[seed]['sm'] = str(path)
+        else:
+            seeds[seed]['networks'].append(str(path))
         listing.append(str(path))
     (out / f'seed_{seed}' / 'list.txt').write_text('\n'.join(listing) + '\n')
 
