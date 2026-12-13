@@ -281,13 +281,29 @@ SAMPLES['Run2_v6b_sel30_log'] = {
     'features': str(REPO / 'features_reco_v6b_sel30_log.yml'),
 }
 
+# Run2_v7 (merged/Run2_v7): sel30_log + log1p of b0_mass, m_j0j1 and the pT of the 4 jet-assigned objects, 35 + era
+# (local/select_columns.py with features_reco_v7_sel35_log_spec.yml). Points and zero terms from the full Run2_v7
+# (local/samples/Run2_v7.yml, prep_sample.sub): same events and coefs; None until those files exist
+_v7 = sample_from_files(
+    'local/samples/Run2_v7.yml',
+    data='/eos/cms/store/user/ykao/ttsmeft/merged/Run2_v7_sel35_log/nominal',
+    features=str(REPO / 'features_reco_v7_sel35_log.yml'),  # written by select_columns.py
+    year_loc=35,
+    njets_loc=6,
+)
+if _v7:
+    SAMPLES['Run2_v7_sel35_log'] = _v7
+
 ap = argparse.ArgumentParser()
 ap.add_argument('--sample', required=True, choices=sorted(SAMPLES))
 ap.add_argument('--tag', help='name of this ensemble, e.g. hl_L2_N256', default='L3_128')
 ap.add_argument('--depth', type=int, help='number of hidden layers', default=3)
 ap.add_argument('--width', type=int, help='nodes per hidden layer', default=128)
 ap.add_argument('--lr', type=float, default=0.001)
-ap.add_argument('--dropout', type=float, default=0.2)
+ap.add_argument('--dropout', type=float, default=0.2, help='0: no Dropout layer')
+ap.add_argument('--batch', type=int, default=10000)
+ap.add_argument('--scheduler', choices=['cosine', 'plateau'], default='cosine')
+ap.add_argument('--patience', type=int, default=20, help='early stopping')
 ap.add_argument('--seeds', type=int, nargs='+', required=True, help='ensemble members, e.g. 0 1')
 ap.add_argument('--reference', choices=['sm', 'generation'], default='sm',
                 help='c0: the SM, or the generation point (ctGRe = ctGIm = -0.5, other WCs 1.5; adds one SM network)')
@@ -325,7 +341,8 @@ zero_terms = out / 'zero_terms.yml'  # topsbi reads zero terms from a file
 zero_terms.write_text(yaml.safe_dump({'zero_terms': S['zero_terms']}, default_flow_style=None))
 
 network = [{'type': 'Linear', 'out': args.width, 'activation': 'LeakyReLU'}]
-network += [{'type': 'Linear', 'in': args.width, 'out': args.width, 'activation': 'LeakyReLU', 'dropout': args.dropout}
+network += [{'type': 'Linear', 'in': args.width, 'out': args.width, 'activation': 'LeakyReLU',
+             **({'dropout': args.dropout} if args.dropout else {})}
             for _ in range(args.depth - 1)]  # separate dicts: a repeated one makes yaml write &id001 / *id001
 network += [{'type': 'Linear', 'in': args.width, 'out': 1, 'activation': 'Sigmoid'}]
 
@@ -353,12 +370,12 @@ for seed in args.seeds:
             'c1': c1,
             'network': network,
             'seed': seed,
-            'batchSize': 10000,
+            'batchSize': args.batch,
             'learningRate': args.lr,
-            'scheduler': 'cosine',
-            'warmup_epochs': 5,
+            'scheduler': args.scheduler,
+            **({'factor': 0.5, 'lr_patience': 5} if args.scheduler == 'plateau' else {'warmup_epochs': 5}),
             'epochs': 200,
-            'patience': 20,
+            'patience': args.patience,
             'device': 'cuda',
             'features_to_animate': [],
             'animate_per_epoch': 1000,  # no animation frames

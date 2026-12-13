@@ -12,7 +12,7 @@ of the numerator, sum_e (w_e(c) - w_e(0))^2 per bin, is subtracted. From chi2(c)
   gain   = width_rate / width (>= 1; how much the shape of the feature adds to counting events).
 Also the linear Fisher information I = sum_b S_i,b^2 / S_0,b (noise-subtracted) and its shape part I - I_rate.
 
-usage: python feature_study/sensitivity.py <train.p> <features.yml> <outdir> [--max-events N]
+usage: python feature_study/sensitivity.py <train.p> <features.yml> <outdir> [--year-loc 73] [--max-events N]
 """
 import argparse
 from pathlib import Path
@@ -26,7 +26,7 @@ import yaml
 
 WCS = 'cQd1 ctj1 cQj31 ctj8 ctd1 ctd8 ctGRe ctGIm cQj11 cQj18 ctu8 cQd8 ctu1 cQu1 cQj38 cQu8'.split()  # coefs order
 LUMI = [19.52, 16.81, 41.48, 59.83]  # fb^-1, indexed by the era column
-YEAR_LOC = 73
+YEAR_LOC = 73  # default; --year-loc for other samples (Run2_v7: 90)
 NW = len(WCS)
 LIN = [(i + 1) * (i + 2) // 2 for i in range(NW)]  # T index of (i+1, 0), get_lower_tri (i, j<=i) order
 QUAD = [(i + 1) * (i + 2) // 2 + i + 1 for i in range(NW)]  # T index of (i+1, i+1)
@@ -95,8 +95,10 @@ ap = argparse.ArgumentParser()
 ap.add_argument('data')
 ap.add_argument('features')
 ap.add_argument('outdir')
+ap.add_argument('--year-loc', type=int, default=YEAR_LOC, help='era column (Run2_v6b 73, Run2_v7 90)')
 ap.add_argument('--max-events', type=int, help='first N events, for a quick test only: train.p is ordered (m_tt slices)')
 args = ap.parse_args()
+YEAR_LOC = args.year_loc
 out = Path(args.outdir)
 out.mkdir(parents=True, exist_ok=True)
 features = {k: f for k, f in yaml.safe_load(open(args.features)).items() if f['loc'] != YEAR_LOC}
